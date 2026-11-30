@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Datasets and weights
+data/
+datasets/
+*.pt
+*.pth
+*.onnx
+*.ckpt
+*.mp4
+*.avi
