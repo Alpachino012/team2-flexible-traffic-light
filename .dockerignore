@@ -1,0 +1,13 @@
+.git
+data
+runs
+checkpoints
+.hf_cache
+report
+presentation
+feedback
+deploy/smoke_bundle
+tests
+**/__pycache__
+*.pdf
+*.out
