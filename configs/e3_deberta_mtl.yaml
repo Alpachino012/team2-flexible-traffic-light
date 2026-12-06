@@ -1,0 +1,4 @@
+# E3: DeBERTa-v3-base, one shared encoder, three independent heads (product, issue, sub-issue).
+# The run also reports "+hdec": the same predictions decoded under the train hierarchy.
+base: configs/train_base.yaml
+run_name: e3_deberta_mtl

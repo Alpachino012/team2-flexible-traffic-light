@@ -1,0 +1,6 @@
+# E4 alternative (guide 3.4, option 3): flat heads as in E3 plus a hierarchy-aware loss that
+# penalises probability mass on (product, issue, sub-issue) combinations never seen in train.
+base: configs/train_base.yaml
+run_name: e4_deberta_consistency
+loss:
+  consistency_weight: 0.1

@@ -1,0 +1,55 @@
+# Shared fine-tuning recipe for E2-E5. Each experiment config starts with `base: configs/train_base.yaml`
+# and overrides only what differs, so every comparison changes one thing at a time.
+# Any value can also be overridden on the command line: --set optim.epochs=4
+
+data_config: configs/data.yaml
+seed: 42
+
+paths:
+  runs_dir: runs                       # tracked results (committed)
+  ckpt_dir: checkpoints                # model weights (git-ignored)
+  token_cache_dir: data/processed/tokens
+
+model:
+  name: microsoft/deberta-v3-base
+  mode: flat              # flat: independent heads on a shared encoder | hierarchical: p(p) p(i|p) p(s|p,i)
+  pooling: mean           # mean over tokens | cls
+  head_hidden: 256        # every head: Linear(H,256) -> GELU -> dropout -> Linear(256,C)
+  dropout: 0.1            # heads; the encoder keeps its own pretrained dropout (0.1); also used by MC dropout
+  grad_checkpointing: false   # turn on only if a run hits CUDA out-of-memory
+
+tokens:
+  max_len: 512            # 91% of narratives fit (DeBERTa-v3 tokenizer); batches are padded to their own longest
+  truncation: head_tail   # long narratives keep the first 128 and the last 382 tokens
+  head_tokens: 128
+
+loss:
+  weights: {product: 0.3, issue: 0.5, subissue: 0.2}   # guide 3.3 starting values; a task with weight 0 gets no head
+  class_weight: none      # none | sqrt_inv | inv   (guide 8.1; an ablation, not the default)
+  focal_gamma: 0.0        # > 0 turns cross-entropy into focal loss
+  consistency_weight: 0.0 # flat mode: weight of -log P(predicted labels form a valid triple)
+
+optim:
+  epochs: 3
+  batch_size: 16
+  grad_accum: 2           # effective batch 32
+  lr_encoder: 2.0e-5
+  lr_head: 1.0e-4
+  weight_decay: 0.01
+  warmup_ratio: 0.06
+  max_grad_norm: 1.0
+
+runtime:
+  bf16: true              # bf16 autocast on GPU (ignored on CPU)
+  num_workers: 2          # DataLoader workers (forced to 0 on Windows)
+  eval_batch_size: 64
+  log_every: 100          # optimizer steps
+  ckpt_minutes: 30        # periodic resumable checkpoint
+  deadline_margin_min: 10 # under Slurm: checkpoint and exit this long before the job's time limit
+  max_minutes: null       # optional extra cap on one invocation
+  early_stop_patience: null
+  keep_last_checkpoint: false   # delete the 2 GB optimizer checkpoint once training finishes
+
+smoke:                    # --smoke: 1 epoch on a random subset, to check the pipeline and memory
+  train_rows: 1024
+  val_rows: 512

@@ -1,0 +1,11 @@
+# Transformer training stack. On the GPU cluster install torch FIRST from the CUDA 12.8 index
+# (the default PyPI build fails there with "driver too old"); 2.11.0 is the newest torch built
+# for CUDA 12.8. Then install this file:
+#   pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
+#   pip install -r requirements-gpu.txt
+# Local CPU tests used the same versions with torch==2.11.0+cpu.
+-r requirements.txt
+transformers==5.24.1
+safetensors==0.8.0
+sentencepiece==0.2.3
+protobuf==7.36.2
