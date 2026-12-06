@@ -1,0 +1,28 @@
+# E9: pool-based active learning (guide 6.4), simulated: the training split is the unlabelled pool
+# and its labels play the human reviewer who labels the complaints the model asks about.
+# Same model as the main system (E4 hierarchical DeBERTa-v3); every round fine-tunes a fresh copy
+# of the pretrained encoder on the labelled set, so rounds are comparable across strategies.
+base: configs/e4_deberta_hier.yaml
+run_name: e9_active_learning
+
+tokens:
+  max_len: 256            # 71% of narratives fit; keeps ~30 short fine-tunes affordable on one slice
+
+optim:
+  epochs: 3
+
+al:
+  strategies: [random, entropy]   # random sampling vs uncertainty sampling (guide 7.1)
+  seeds: [1, 2, 3]                # same initial random set for both strategies within a seed
+  budgets: [1000, 2000, 4000, 8000, 16000]   # labelled complaints after each acquisition round
+  min_steps: 300                  # small labelled sets get more epochs (>= 300 optimizer steps)
+  pool_candidates: 20000          # uncertainty is scored on a random subset of the unlabelled pool
+  uncertainty: pair_entropy       # pair_entropy: H p(product, issue) | margin: 1 - (top1 - top2) of p(product, issue)
+
+smoke:
+  train_rows: 1024
+  val_rows: 256
+  budgets: [64, 128, 256]
+  pool_candidates: 256
+  seeds: [1]
+  min_steps: 4
