@@ -1,0 +1,5 @@
+# Reviewer dashboard (src/app). A CPU is enough: install the CPU build of torch first
+#   pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu
+#   pip install -r requirements-app.txt
+-r requirements-gpu.txt
+gradio==6.26.0
