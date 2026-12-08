@@ -1,0 +1,5 @@
+# E2 transformer baseline: BERT-base. Same multi-task recipe as E3; only the encoder differs.
+base: configs/train_base.yaml
+run_name: e2_bert
+model:
+  name: bert-base-uncased

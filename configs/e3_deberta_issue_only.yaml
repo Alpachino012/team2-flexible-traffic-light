@@ -1,0 +1,6 @@
+# Ablation (guide 7.1): single-task vs multi-task. Same as E3 but trained on issue only;
+# compare its issue metrics with E3's.
+base: configs/train_base.yaml
+run_name: e3_deberta_issue_only
+loss:
+  weights: {product: 0, issue: 1.0, subissue: 0}

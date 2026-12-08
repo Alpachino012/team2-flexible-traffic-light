@@ -1,0 +1,5 @@
+# E2 transformer baseline: RoBERTa-base. Same multi-task recipe as E3; only the encoder differs.
+base: configs/train_base.yaml
+run_name: e2_roberta
+model:
+  name: roberta-base
