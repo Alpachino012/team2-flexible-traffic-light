@@ -1,0 +1,21 @@
+# Lint and unit tests on every push (CPU only; the data-dependent test skips without data/processed).
+name: ci
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+      - name: Install (CPU torch first, then the pinned stack)
+        run: |
+          pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements-gpu.txt ruff==0.16.6 pytest==9.1.1
+      - name: Lint
+        run: ruff check src tests
+      - name: Unit tests
+        run: pytest
