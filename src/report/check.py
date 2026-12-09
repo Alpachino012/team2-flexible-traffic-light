@@ -44,7 +44,8 @@ def main() -> int:
         else ""
     )
     defined = dict(
-        re.findall(r"\\newcommand\*\{\\(R[A-Za-z]+)\}\{(.*)\\xspace\}", numbers)
+        re.findall(
+            r"\\newcommand\*\{\\(R[A-Za-z]+)\}\{(.*)\\xspace\}", numbers)
     )
     bib = (ROOT / "report/references.bib").read_text(encoding="utf-8")
     keys = set(re.findall(r"@\w+\{([^,]+),", bib))
@@ -72,8 +73,10 @@ def main() -> int:
             )
         used = set(re.findall(r"\\(R[A-Z][A-Za-z]*)", src))
         for m in sorted(used - set(defined)):
-            problems.append(f"{rel}: number macro \\{m} is not defined in numbers.tex")
-        pend = sorted(m for m in used if defined.get(m, "").startswith("\\pending"))
+            problems.append(
+                f"{rel}: number macro \\{m} is not defined in numbers.tex")
+        pend = sorted(m for m in used if defined.get(
+            m, "").startswith("\\pending"))
         if pend:
             blockers.append(
                 f"{rel}: {len(pend)} numbers pending ({', '.join(pend[:6])}{', ...' if len(pend) > 6 else ''})"
@@ -89,7 +92,8 @@ def main() -> int:
                     )
         todos = re.findall(r"\\todo\{([^}]*)\}", src)
         if todos:
-            blockers.append(f"{rel}: {len(todos)} TODO notes, e.g. '{todos[0][:70]}'")
+            blockers.append(
+                f"{rel}: {len(todos)} TODO notes, e.g. '{todos[0][:70]}'")
     for f in FIGS:
         if not (ROOT / "report/figures" / f"{f}.pdf").exists():
             blockers.append(f"figure report/figures/{f}.pdf not generated yet")
