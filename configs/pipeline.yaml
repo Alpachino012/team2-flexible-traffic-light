@@ -1,0 +1,73 @@
+# End-to-end pipeline (src/pipeline.py) and final analysis (src/reproduce.py).
+# One command runs everything on the cluster:   bash scripts/reproduce.sh
+# The final analysis alone (CPU, from saved predictions):   python -m src.reproduce
+
+data_config: configs/data.yaml
+e1_config: configs/e1_tfidf.yaml
+
+# E2-E4: one run each (seed 42), all scored on test at the end.
+transformer_configs:
+  - configs/e3_deberta_mtl.yaml
+  - configs/e4_deberta_hier.yaml
+  - configs/e2_roberta.yaml
+  - configs/e2_bert.yaml
+  - configs/e3_deberta_issue_only.yaml
+  - configs/e4_deberta_consistency.yaml
+
+# Architecture of the deployed system. Fixed here before any test-set scoring; justified by the
+# validation comparison of E3 / E4 (runs/leaderboard_val.csv). E5 trains it with more seeds.
+main_config: configs/e4_deberta_hier.yaml
+ensemble_seeds: [42, 1, 2, 3, 4] # first seed = the single-model run; 5 members (guide 4.2: 3-5)
+mc_dropout_passes: 10
+
+al_config: configs/e9_active_learning.yaml
+
+retraining: # src.analysis.retraining
+  epochs: 1
+  replay_ratio: 1.0
+  lr_encoder: 1.0e-5
+  lr_head: 5.0e-5
+
+explain: # src.analysis.explain (faithfulness check)
+  set: val
+  n: 200
+  steps: 32
+
+analysis:
+  out_dir: runs/final
+  headline_system: ensemble # single | mc | ensemble; always temperature-scaled; fixed in advance
+
+selective:
+  target_risks: [0.01, 0.02, 0.03, 0.05, 0.10]
+  headline_risk: 0.03 # 97% selective accuracy, the guide's illustrative target
+  method: ucb # ucb: Clopper-Pearson upper bound on validation risk | empirical
+  delta: 0.05
+  min_class_count: 50 # fewer validation predictions -> no class-specific threshold
+  # Cost-aware policy (guide 5): stricter risk targets where a wrong automatic route costs more.
+  # Products not listed use headline_risk.
+  product_risk_targets:
+    Mortgage: 0.01
+    Student loan: 0.02
+
+ood:
+  gate_candidates:
+    [
+      mahalanobis,
+      rel_mahalanobis,
+      energy,
+      msp_product,
+      entropy_routing,
+      mi_routing,
+    ]
+  gate_quantile: 0.95 # flag the 5% most unusual validation-like complaints for review
+
+# Smoke mode (python -m src.pipeline --smoke): tiny random encoders, no test months, seconds per stage.
+smoke:
+  models:
+    microsoft/deberta-v3-base: hf-internal-testing/tiny-random-DebertaV2Model
+    roberta-base: hf-internal-testing/tiny-random-RobertaModel
+    bert-base-uncased: hf-internal-testing/tiny-random-BertModel
+  ensemble_seeds: [42, 1, 2]
+  mc_dropout_passes: 3
+  explain_n: 4
+  explain_steps: 4
