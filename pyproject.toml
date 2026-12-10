@@ -1,0 +1,19 @@
+[project]
+name = "complaint-triage"
+version = "1.0.0"
+description = "Banking complaint triage: hierarchical multi-task transformer with calibrated uncertainty and selective prediction (CFPB narratives)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+extend-exclude = ["report", "presentation", ".hf_cache", "data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E731", "B023", "B905"]
