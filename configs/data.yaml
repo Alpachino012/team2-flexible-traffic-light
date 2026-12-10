@@ -1,0 +1,52 @@
+# Data preparation config. Every decision that shapes the dataset lives here so the
+# report can cite one place, and so changing it re-runs deterministically.
+
+seed: 42
+
+paths:
+  raw_csv: data/raw/CCDB_Export_1_December_2011_through_April_2018.csv
+  processed_dir: data/processed
+  stats_dir: runs/data
+  figures_dir: report/figures
+
+# CFPB replaced its product/issue taxonomy on this date. Only 11 of 160 issue names
+# exist on both sides, and sub-issues are mostly absent before it, so the hierarchical
+# model uses the new taxonomy only. Older narratives are kept separately (product-level,
+# harmonised) for the long-horizon drift extension.
+taxonomy:
+  new_taxonomy_start: "2017-04-24"
+
+# Chronological split of the new-taxonomy era (inclusive end dates).
+#   train: 2017-04-24 .. 2017-11-30   (~7 months)
+#   val:   2017-12-01 .. 2017-12-31   (early stopping, temperature scaling, thresholds)
+#   test:  2018-01-01 .. 2018-04-30   (4 monthly buckets for drift analysis; touched once)
+splits:
+  train_end: "2017-11-30"
+  val_end: "2017-12-31"
+  test_end: "2018-04-30"
+
+labels:
+  # Classes with fewer training examples are merged into `other_label`.
+  min_count_issue: 50
+  min_count_subissue: 50
+  other_label: "__other__"
+  # Sub-issue missingness is fully determined by (product, issue) in the new taxonomy
+  # (verified in EDA), so a missing sub-issue is an explicit class, not a masked target.
+  none_label: "__none__"
+
+# Products removed from train/val/test entirely and kept as a near-OOD evaluation set
+# ("complaint about a financial product the model has never seen").
+ood:
+  holdout_products:
+    - "Money transfer, virtual currency, or money service"
+
+text:
+  min_words: 3          # narratives shorter than this are dropped (count is reported)
+
+dedup:
+  # Exact match on a normalised key, plus MinHash-LSH near-duplicates on word shingles.
+  # For each duplicate cluster only the chronologically first complaint is kept, so a
+  # template seen in training can never reappear in validation or test.
+  minhash_threshold: 0.8
+  num_perm: 128
+  shingle_size: 5
